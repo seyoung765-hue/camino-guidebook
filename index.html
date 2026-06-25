@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>산티아고 순례 가이드북 · Norte + Primitivo</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --bg2: #f5f4f0;
+    --bg3: #eeecea;
+    --text: #1a1a18;
+    --text2: #5f5e5a;
+    --text3: #888780;
+    --border: rgba(0,0,0,0.12);
+    --border2: rgba(0,0,0,0.2);
+    --blue: #3B8BD4;
+    --green: #1D9E75;
+    --orange: #D85A30;
+    --amber: #BA7517;
+    --purple: #7F77DD;
+    --gray: #888780;
+    --pink: #D4537E;
+    --warn-bg: #FAEEDA; --warn-text: #633806;
+    --info-bg: #E6F1FB; --info-text: #0C447C;
+    --success-bg: #EAF3DE; --success-text: #27500A;
+    --pink-bg: #FBEAF0; --pink-text: #72243E;
+    --radius: 8px;
+    --radius-lg: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1e1e1c;
+      --bg2: #2a2a28;
+      --bg3: #323230;
+      --text: #e8e6df;
+      --text2: #a8a69e;
+      --text3: #6e6c66;
+      --border: rgba(255,255,255,0.1);
+      --border2: rgba(255,255,255,0.18);
+      --warn-bg: #412402; --warn-text: #FAC775;
+      --info-bg: #042C53; --info-text: #85B7EB;
+      --success-bg: #173404; --success-text: #C0DD97;
+      --pink-bg: #4B1528; --pink-text: #ED93B1;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans KR', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+  .header {
+    background: var(--bg);
+    border-bottom: 0.5px solid var(--border);
+    padding: 20px 24px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .header-icon {
+    font-size: 28px;
+  }
+  .header-title {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .header-sub {
+    font-size: 13px;
+    color: var(--text2);
+    margin-top: 2px;
+  }
+  .stat-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .stat-card {
+    background: var(--bg2);
+    border-radius: var(--radius);
+    padding: 8px 10px;
+    text-align: center;
+  }
+  .stat-val { font-size: 16px; font-weight: 500; color: var(--text); }
+  .stat-lbl { font-size: 10px; color: var(--text3); margin-top: 1px; }
+  .main { max-width: 680px; margin: 0 auto; padding: 16px 16px 60px; }
+  .phase-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 20px 0 8px;
+    padding: 0 4px;
+  }
+  .phase-line { flex: 1; height: 0.5px; background: var(--border2); }
+  .phase-label { font-size: 11px; font-weight: 500; letter-spacing: 0.05em; white-space: nowrap; }
+  .day-wrapper { }
+  .day-row {
+    display: flex;
+    align-items: stretch;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: background 0.12s;
+    user-select: none;
+  }
+  .day-row:hover { background: var(--bg2); }
+  .day-row.active { background: var(--bg2); }
+  .date-col {
+    width: 68px;
+    min-width: 68px;
+    font-size: 11px;
+    color: var(--text3);
+    padding: 10px 6px 10px 4px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-shrink: 0;
+  }
+  .stem-col {
+    width: 26px;
+    min-width: 26px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .s-line { width: 2px; flex: 1; min-height: 6px; }
+  .s-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    border: 2px solid var(--bg);
+  }
+  .s-dot.big { width: 14px; height: 14px; }
+  .content-col {
+    flex: 1;
+    padding: 8px 8px 8px 4px;
+    min-width: 0;
+  }
+  .place-row {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .place-name { font-size: 13px; font-weight: 500; color: var(--text); }
+  .place-km { font-size: 11px; color: var(--text3); }
+  .place-note { font-size: 12px; color: var(--text2); margin-top: 2px; }
+  .badge {
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 20px;
+    font-weight: 400;
+    white-space: nowrap;
+    display: inline-block;
+  }
+  .b-warn { background: var(--warn-bg); color: var(--warn-text); }
+  .b-info { background: var(--info-bg); color: var(--info-text); }
+  .b-success { background: var(--success-bg); color: var(--success-text); }
+  .b-pink { background: var(--pink-bg); color: var(--pink-text); }
+  .chevron {
+    font-size: 14px;
+    color: var(--text3);
+    padding: 8px 8px 8px 6px;
+    align-self: center;
+    transition: transform 0.2s;
+    flex-shrink: 0;
+    line-height: 1;
+  }
+  .chevron.open { transform: rotate(180deg); }
+  .detail-panel {
+    overflow: hidden;
+    max-height: 0;
+    transition: max-height 0.3s ease;
+  }
+  .detail-panel.open { max-height: 2000px; }
+  .detail-inner {
+    border-left: 2px solid var(--border);
+    margin: 0 0 4px 38px;
+    padding: 12px 14px;
+    border-radius: 0 var(--radius) var(--radius) 0;
+  }
+  .d-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .d-stat {
+    background: var(--bg2);
+    border-radius: 6px;
+    padding: 7px 8px;
+    text-align: center;
+  }
+  .d-stat-v { font-size: 13px; font-weight: 500; color: var(--text); }
+  .d-stat-l { font-size: 10px; color: var(--text3); margin-top: 1px; }
+  .d-section { margin-bottom: 10px; }
+  .d-section:last-of-type { margin-bottom: 0; }
+  .d-label {
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 4px;
+  }
+  .d-text { font-size: 13px; color: var(--text); line-height: 1.6; }
+  .d-mindful {
+    background: var(--bg2);
+    border-left: 3px solid var(--border2);
+    border-radius: 0 6px 6px 0;
+    padding: 10px 12px;
+    font-size: 12px;
+    color: var(--text2);
+    line-height: 1.65;
+    font-style: italic;
+  }
+  .d-question {
+    font-style: normal;
+    font-size: 12px;
+    color: var(--text2);
+    margin-top: 6px;
+  }
+  .legend {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 24px;
+    padding: 12px 16px;
+    border-top: 0.5px solid var(--border);
+    border-bottom: 0.5px solid var(--border);
+  }
+  .leg-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text3); }
+  .leg-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .footer {
+    text-align: center;
+    padding: 24px 16px;
+    font-size: 12px;
+    color: var(--text3);
+    border-top: 0.5px solid var(--border);
+    margin-top: 8px;
+  }
+  @media (max-width: 480px) {
+    .stat-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .header { padding: 14px 16px 12px; }
+    .main { padding: 12px 12px 60px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div style="max-width:680px;margin:0 auto">
+    <div class="header-top">
+      <div class="header-icon">🐚</div>
+      <div>
+        <div class="header-title">산티아고 순례 가이드북</div>
+        <div class="header-sub">Norte + Primitivo · 빌바오 → 산티아고 · 31일</div>
+      </div>
+    </div>
+    <div class="stat-row">
+      <div class="stat-card"><div class="stat-val">~800km</div><div class="stat-lbl">총 도보 거리</div></div>
+      <div class="stat-card"><div class="stat-val">31일</div><div class="stat-lbl">7/9 ~ 8/8</div></div>
+      <div class="stat-card"><div class="stat-val">26km</div><div class="stat-lbl">하루 평균</div></div>
+      <div class="stat-card"><div class="stat-val">8/8</div><div class="stat-lbl">산티아고 목표</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="main" id="timeline"></div>
+
+<script>
+const DAYS = [
+  {phase:"Camino del Norte · 약 490km · 19일", phaseColor:"#3B8BD4", days:[
+    {date:"7/8(화)",place:"빌바오 도착 & 1박",km:"—",note:"비행 후 휴식, 핀초스 탐방",type:"start",badge:null,
+     diff:"—",time:"—",depart:"—",
+     highlight:"구겐하임 미술관 주변 산책, 리베라 시장에서 핀초스 탐방. 소칼린도 거리 바르 투어",
+     food:"핀초스(Pintxos) — 한 개 1.5~2.5유로. 바스크 특산 와인 차콜리(Txakoli)와 함께",
+     stay:"✅ 예약 완료 · Room Select Bilbao (Jardines, 9, Beqona, Bilbao 48005) · Standard Double Room · KRW 179,337 (USD 118.90) · 체크인 7/8 → 체크아웃 7/9",
+     mindful:"새로운 시작 앞에서 설레는 마음, 그 자체를 충분히 느껴봐요.",
+     q:"내가 이 순례에서 가장 원하는 것은 무엇일까?"},
+    {date:"7/9(수)",place:"빌바오 → 포르투갈레테",km:"19km",note:"Norte 출발! 짧게 몸풀기",type:"norte",badge:null,
+     diff:"하",time:"4~5시간",depart:"07:00",
+     highlight:"비스카야 현수교(Puente Colgante) — 세계 최초 운반교, 유네스코 세계문화유산",
+     food:"바칼라오 크로켓(대구 크로켓) — 바스크 전통 간식, 바르에서 쉽게 맛볼 수 있어요",
+     stay:"포르투갈레테 사설 알베르게 Booking.com 예약 권장",
+     mindful:"첫 걸음이 가장 어렵고, 가장 용감한 걸음이에요.",
+     q:"나는 지금 무엇을 내려놓으려 이 길에 왔을까?"},
+    {date:"7/10(목)",place:"→ 카스트로 우르디알레스",km:"30km",note:"Norte 초반 해안 절경",type:"norte",badge:"예약권장",
+     diff:"중",time:"6~7시간",depart:"06:00",
+     highlight:"카스트로 우르디알레스 고딕 성당과 등대 — 절벽 위 풍경이 압도적. 구시가지 해변 산책",
+     food:"안초아(Anchoa) 핀초스 — 칸타브리아 안초비는 세계 최고 품질",
+     stay:"사설 알베르게 Booking.com 또는 Gronze.com에서 WhatsApp 예약",
+     mindful:"30km를 완주한 발이 당신에게 말해요 — 충분히 강하다고.",
+     q:"오늘 걸으며 마음이 가벼워진 순간이 있었나요?"},
+    {date:"7/11(금)",place:"→ 라레도",km:"29km",note:"페리 이용 가능 (라레도↔산토냐)",type:"norte",badge:null,
+     diff:"중",time:"6~7시간",depart:"06:00",
+     highlight:"산토냐 페리 — 짧은 바다 횡단의 낭만. 산토냐 안초아 공장 직판장 방문 가능",
+     food:"산토냐 안초아 통조림 — 세계 최고 품질, 기념품으로도 좋아요",
+     stay:"라레도 사설 알베르게 Booking.com 검색",
+     mindful:"페리를 기다리는 그 잠깐, 아무것도 안 해도 되는 시간이에요.",
+     q:"기다림을 편안하게 받아들일 수 있나요?"},
+    {date:"7/12(토)",place:"→ 산탄데르",km:"28km",note:"칸타브리아 주도, 숙소 예약 필수",type:"norte",badge:"예약필수",
+     diff:"중",time:"6~7시간",depart:"06:00",
+     highlight:"막달레나 궁전, 엘 사르디네로 해변, 산탄데르 대성당 스탬프. 발 담그며 노을 감상",
+     food:"안초아 핀초스 + 칸타브리아 시드라. 메르카도 데 라 에스페란사 시장 방문",
+     stay:"Booking.com '알베르게 산탄데르' 또는 '호스탈 산탄데르' 검색 — 지금 바로 예약!",
+     mindful:"도시의 풍요로움이 길 위의 단순함을 더 빛나게 해줘요.",
+     q:"풍요와 단순함, 나는 지금 어느 쪽이 더 필요할까?"},
+    {date:"7/13(일)",place:"→ 산티야나 델 마르",km:"~33km",note:"유네스코 중세 마을, 관광객 폭증",type:"norte",badge:"예약필수",
+     diff:"상",time:"7~8시간",depart:"05:30",
+     highlight:"중세 돌바닥 골목, 콜레히아타 성당 스탬프, 알타미라 동굴 박물관 (일요일 운영 확인 필수)",
+     food:"케소 데 네스타(칸타브리아 크림치즈) + 레체 프리타(튀긴 우유 디저트)",
+     stay:"마을 알베르게 수 적음 — 지금 당장 예약! Gronze.com WhatsApp 추천",
+     mindful:"수백 년 전 사람들도 이 돌바닥을 걸었어요. 나도 그 역사의 일부예요.",
+     q:"오래도록 남길 수 있는 것이 내 삶에 있을까?"},
+    {date:"7/14(월)",place:"→ 콤비야스",km:"22km",note:"가우디 건축 El Capricho",type:"norte",badge:null,
+     diff:"중하",time:"4~5시간",depart:"06:30",
+     highlight:"엘 카프리초(El Capricho) — 가우디 초기 작품, 해바라기 타일 건물. 입장료 약 5유로",
+     food:"보카디요(바게트 샌드위치) + 현지 치즈, 가우디 뮤지엄 카페",
+     stay:"콤비야스 알베르게 또는 펜션 (Booking.com)",
+     mindful:"짧은 날, 천천히 주변을 더 깊이 보는 날이에요.",
+     q:"서두르지 않았을 때 비로소 보이는 것들이 있나요?"},
+    {date:"7/15(화)",place:"→ 우나베",km:"24km",note:"조용한 칸타브리아 시골",type:"norte",badge:null,
+     diff:"중",time:"5~6시간",depart:"06:00",
+     highlight:"칸타브리아 농촌 풍경 — 소떼와 초록 언덕, 아무것도 없는 평화로운 구간",
+     food:"순례자 메뉴(Menú del Peregrino) — 10~12유로, 3코스. 와인 포함",
+     stay:"우나베 소규모 알베르게 (Gronze.com 연락처 확인 후 WhatsApp 예약)",
+     mindful:"아무것도 없는 길이 사실 가장 많은 것을 품고 있어요.",
+     q:"침묵 속에서 내 마음이 무슨 말을 하고 있나요?"},
+    {date:"7/16(수)",place:"→ 리바데세야",km:"27km",note:"아스투리아스 해산물 도시",type:"norte",badge:null,
+     diff:"중",time:"6시간",depart:"06:00",
+     highlight:"리바데세야 항구 — 형형색색 어선들, 석양이 아름다운 어항",
+     food:"메히요네스(홍합찜) + 오징어튀김 — 항구 바르에서 저녁 한 상",
+     stay:"리바데세야 사설 알베르게 (Booking.com)",
+     mindful:"바다는 언제나 그 자리에 있어요. 당신도 그럴 수 있어요.",
+     q:"변하지 않는 나의 중심은 무엇일까?"},
+    {date:"7/17(목)",place:"→ 콜룽가",km:"20km",note:"공룡 발자국 해안",type:"norte",badge:null,
+     diff:"하",time:"4~5시간",depart:"06:30",
+     highlight:"라 그리에가 해안 공룡 발자국 — 1억 5천만 년 전의 흔적. 짧은 날 여유롭게",
+     food:"시드라 + 초리소 아 라 시드라(사과주에 조린 소시지)",
+     stay:"콜룽가 알베르게 (소규모, Gronze 미리 연락 권장)",
+     mindful:"1억 년 전 발자국 옆에 내 발자국이 찍혀요. 모든 흔적은 소중해요.",
+     q:"내가 이 세상에 남기고 싶은 흔적은 무엇일까?"},
+    {date:"7/18(금)",place:"→ 히혼(Gijón)",km:"28km",note:"아스투리아스 최대 도시",type:"norte",badge:"예약권장",
+     diff:"중",time:"6~7시간",depart:"06:00",
+     highlight:"산로렌소 해변, 시아우갈리아 로마 목욕탕, 구시가지 시에마사 탐방",
+     food:"시드라 에스칸시아도 — 높이 들어 따르는 퍼포먼스! 아스투리아스 대표 음료",
+     stay:"히혼 호스텔 또는 사설 알베르게 (Booking.com '히혼 알베르게')",
+     mindful:"큰 도시도 결국 한 걸음씩 걸어서 통과하는 거예요.",
+     q:"나는 어떤 속도로 살고 싶은 걸까?"},
+    {date:"7/19(토)",place:"→ 아빌레스",km:"26km",note:"니에메예르 문화센터",type:"norte",badge:null,
+     diff:"중하",time:"5~6시간",depart:"06:00",
+     highlight:"니에메예르 센터 — 오스카 니에메예르 설계 문화 복합시설. 무료 입장 가능",
+     food:"파바다 아스투리아나 — 아스투리아스 전통 흰콩 스튜, 깊고 구수한 맛",
+     stay:"아빌레스 사설 알베르게 또는 펜션",
+     mindful:"쉬는 것도 순례의 일부예요. 서두르지 않아도 돼요.",
+     q:"내 삶에서 진짜 쉬는 방법을 알고 있나요?"},
+    {date:"7/20(일)",place:"→ 살리나스",km:"15km",note:"짧은 날, 해변에서 휴식",type:"norte",badge:null,
+     diff:"하",time:"3~4시간",depart:"07:00",
+     highlight:"살리나스 해변 — Norte 최고의 해수욕 포인트. 오후를 해변에서",
+     food:"마리스코스(해산물 모둠) — 해변 레스토랑 테라스에서",
+     stay:"살리나스 알베르게 (Gronze 확인, 소규모)",
+     mindful:"일찍 도착한 오후, 아무것도 안 해도 되는 보상이에요.",
+     q:"나는 언제 가장 나다운 모습이 되나요?"},
+    {date:"7/21(월)",place:"→ 루아르카",km:"28km",note:"새하얀 어항 마을",type:"norte",badge:null,
+     diff:"중",time:"6~7시간",depart:"06:00",
+     highlight:"루아르카 항구 — 새하얀 마을과 파란 바다의 대비. 등대 언덕에서 내려다보는 전망",
+     food:"마리스코스 + 알바리뇨 화이트 와인",
+     stay:"루아르카 사설 알베르게 (Booking.com 또는 WhatsApp)",
+     mindful:"흰 마을과 파란 바다처럼, 대비가 있어야 아름다움이 보여요.",
+     q:"내 삶에서 지금 부족한 색깔은 무엇인가요?"},
+    {date:"7/22(화)",place:"→ 카스트로폴",km:"22km",note:"갈리시아 경계 접근",type:"norte",badge:null,
+     diff:"중하",time:"4~5시간",depart:"06:30",
+     highlight:"에오 강 하구 — 아스투리아스와 갈리시아의 경계. 평화로운 강 풍경",
+     food:"트루차(송어) 구이 — 민물 경계 지역 특산",
+     stay:"카스트로폴 알베르게 (Gronze 확인, 소규모)",
+     mindful:"경계에 서는 것, 그 자체가 이미 변화예요.",
+     q:"나는 지금 어떤 경계를 넘어가고 있을까?"},
+    {date:"7/23(수)",place:"→ 리바데오",km:"21km",note:"갈리시아 진입! 카테드랄 다리",type:"norte",badge:null,
+     diff:"중하",time:"4~5시간",depart:"06:30",
+     highlight:"리바데오 다리 — 두 지역을 잇는 구름다리. 갈리시아 첫 스탬프!",
+     food:"라콘 콘 그렐로스 — 갈리시아식 돼지 어깨살과 순무 나물",
+     stay:"리바데오 알베르게 (Booking.com 검색)",
+     mindful:"갈리시아에 발을 디딘 순간, 산티아고가 현실이 돼요.",
+     q:"목표가 가까워질수록 내 마음은 어떻게 변하고 있나요?"},
+    {date:"7/24(목)",place:"→ 몬도녜도",km:"24km",note:"갈리시아 로마네스크 대성당",type:"norte",badge:null,
+     diff:"중",time:"5~6시간",depart:"06:00",
+     highlight:"몬도녜도 대성당 — 갈리시아 로마네스크 건축의 걸작. 조용하고 웅장한 내부",
+     food:"타르타 데 산티아고 — 아몬드 케이크, 산티아고 도착 전 미리 맛보기",
+     stay:"몬도녜도 알베르게 (Gronze 확인)",
+     mindful:"끝이 보일수록 매 순간이 더 소중해져요.",
+     q:"이 길에서 내가 배운 가장 작고 소중한 것은 무엇인가요?"},
+    {date:"7/25(금)",place:"→ 아보예이로",km:"23km",note:"Primitivo 전환 준비 구간",type:"norte",badge:null,
+     diff:"중",time:"5~6시간",depart:"06:00",
+     highlight:"조용한 갈리시아 농촌 — Primitivo 전환 전 마지막 평탄 구간",
+     food:"칼도 갈레고(갈리시아 채소 수프) — 뜨겁고 구수한 한 그릇",
+     stay:"아보예이로 소규모 알베르게 (Gronze 확인)",
+     mindful:"준비가 된 사람에게 전환은 두려움이 아니라 설렘이에요.",
+     q:"나는 변화를 어떻게 맞이하는 사람인가요?"},
+    {date:"7/26(토)",place:"Norte → Primitivo 전환 이동",km:"—",note:"오비에도로 이동 (버스/택시)",type:"transition",badge:"루트전환",
+     diff:"—",time:"이동일",depart:"오전",
+     highlight:"리바데오 또는 몬도녜도 → 오비에도 버스 이동. 오비에도 1박. 구시가지 탐방",
+     food:"오비에도 구시가지 바르 탐방 — 파르타구아스 광장 주변",
+     stay:"오비에도 호스텔 또는 펜션 Booking.com '오비에도 호스텔' 검색",
+     mindful:"방향을 바꾸는 것도 용기예요. 새 길을 선택한 당신을 응원해요.",
+     q:"내 인생에서 방향을 바꿨을 때 어떤 기분이었나요?"},
+  ]},
+  {phase:"Camino Primitivo · 약 310km · 12일", phaseColor:"#1D9E75", days:[
+    {date:"7/27(일)",place:"오비에도(Oviedo) 출발",km:"—",note:"Primitivo 공식 출발지!",type:"start-prim",badge:"예약필수",
+     diff:"—",time:"반나절",depart:"오전",
+     highlight:"오비에도 대성당에서 스탬프 받고 공식 출발! 라 카테드랄 광장, 구시가지 골목",
+     food:"파바다 아스투리아나 — 출발 전 든든히 먹고 출발",
+     stay:"오비에도 예약 완료 확인. 다음날 그라도 알베르게 미리 연락",
+     mindful:"가장 오래된 순례길 위에 선 당신, 이미 역사의 일부예요.",
+     q:"이 길이 1,000년 전부터 있었다는 것이 내게 어떤 의미일까?"},
+    {date:"7/28(월)",place:"→ 그라도(Grado)",km:"25km",note:"완만한 시작 구간",type:"prim",badge:null,
+     diff:"중하",time:"5~6시간",depart:"06:30",
+     highlight:"코라디에야 예배당 — 작고 소박한 로마네스크 보석. 아스투리아스 농촌 풍경",
+     food:"시드라 + 초리소 아 라 시드라",
+     stay:"그라도 알베르게 Booking.com 또는 WhatsApp 예약",
+     mindful:"산악 구간 전 마지막 평지를 즐겨요. 비교는 나중에.",
+     q:"나는 지금 이 순간 충분히 존재하고 있나요?"},
+    {date:"7/29(화)",place:"→ 사라스(Salas)",km:"22km",note:"중세 성채 마을",type:"prim",badge:null,
+     diff:"중",time:"5~6시간",depart:"06:00",
+     highlight:"사라스 성(Castillo de Salas) — 중세 탑이 마을을 내려다보는 풍경",
+     food:"보카디요 + 현지 치즈. 순례자 메뉴",
+     stay:"사라스 알베르게 (Gronze 확인, WhatsApp 예약)",
+     mindful:"성채처럼, 흔들리지 않는 나만의 중심을 찾아가는 길이에요.",
+     q:"나를 지켜주는 나만의 성채는 무엇인가요?"},
+    {date:"7/30(수)",place:"→ 티네오(Tineo)",km:"22km",note:"산악 구간 본격 시작",type:"prim",badge:null,
+     diff:"중상",time:"5~6시간",depart:"06:00",
+     highlight:"티네오 구시가지 — Primitivo 산악 구간 진입 전 마지막 편안한 밤",
+     food:"파바다 + 알바리뇨",
+     stay:"티네오 알베르게 예약 권장 (WhatsApp)",
+     mindful:"내일의 고개가 두렵다면, 오늘 밤 충분히 자는 것이 첫 번째 준비예요.",
+     q:"두려움 앞에서 나는 어떤 사람이 되고 싶나요?"},
+    {date:"7/31(목)",place:"→ 캄피에요(Campiello)",km:"18km",note:"오스피탈레스 직전 기지",type:"prim",badge:"고도주의",
+     diff:"상",time:"5~6시간",depart:"05:30",
+     highlight:"고도가 높아지며 구름 아래 걷는 구간 — 그 자체가 비현실적인 풍경",
+     food:"캄피에요 알베르게 저녁 식사 — 순례자 메뉴로 든든히",
+     stay:"캄피에요 알베르게 예약 필수 (내일 오스피탈레스 대비 충분한 휴식!)",
+     mindful:"내일 최고의 고개를 앞두고, 오늘 밤은 일찍 자요.",
+     q:"가장 어려운 순간 바로 전날 밤, 나는 어떤 마음이었나요?"},
+    {date:"8/1(금)",place:"→ 오스피탈레스(Hospitales)",km:"20km",note:"Primitivo 최고 난이도! 1,700m",type:"prim",badge:"예약필수",
+     diff:"최상",time:"6~8시간",depart:"05:00",
+     highlight:"Primitivo 최고 하이라이트! 안개 속 산악 초원, 중세 순례자 병원 터. 중간 보급 없음",
+     food:"출발 전 충분한 간식 필수. 물 넉넉히 2L 이상",
+     stay:"오스피탈레스 알베르게 침대 수 매우 적음 — 반드시 사전 예약!",
+     mindful:"오스피탈레스를 넘은 당신은 이미 이전의 당신이 아니에요.",
+     q:"이 고개를 넘기 전과 후, 내 안에 무엇이 달라졌나요?"},
+    {date:"8/2(토)",place:"→ 라 세아라(La Seara)",km:"22km",note:"하산 구간, 체력 회복",type:"prim",badge:null,
+     diff:"중",time:"5~6시간",depart:"06:00",
+     highlight:"베르두시에도 마을 — 갈리시아 농촌의 평화로운 풍경으로 복귀",
+     food:"칼도 갈레고 — 뜨겁고 든든한 한 그릇",
+     stay:"라 세아라 또는 주변 소규모 알베르게 (Gronze 확인)",
+     mindful:"내려가는 길도 순례예요. 모든 것은 오르고 내리며 완성돼요.",
+     q:"힘든 구간을 지나온 뒤, 평범한 것들이 어떻게 달라 보이나요?"},
+    {date:"8/3(일)",place:"→ 루고(Lugo)",km:"28km",note:"유네스코 로마 성벽 도시",type:"prim",badge:"예약필수",
+     diff:"중",time:"6~7시간",depart:"06:00",
+     highlight:"로마 성벽(Muralla Romana) 위 산책 — 성벽 위를 걸어 한 바퀴! 루고 대성당 스탬프",
+     food:"뽈뽀 아 페이라(문어 요리) + 리베이로 화이트 와인 — 루고의 자랑!",
+     stay:"루고 사설 알베르게 또는 펜션 Booking.com '알베르게 루고' — 예약 필수!",
+     mindful:"오스피탈레스 고개를 이미 넘었어요. 그 힘은 당신 안에 있었어요.",
+     q:"포기하지 않고 여기까지 온 힘은 어디서 왔을까?"},
+    {date:"8/4(월)",place:"→ 멜리데(Melide)",km:"33km",note:"포르투갈 길 합류, 극혼잡 시작",type:"prim",badge:"예약필수",
+     diff:"중하",time:"7~8시간",depart:"05:30",
+     highlight:"멜리데 — 포르투갈 길 합류 지점. 갑자기 순례자가 10배로 늘어요!",
+     food:"뽈뽀 아 페이라 — 멜리데가 발상지! 에세카 레스토랑이 유명",
+     stay:"멜리데 사설 알베르게 — 가장 경쟁 치열, 지금 당장 예약!",
+     mindful:"사람이 많아져도 내 걸음의 속도는 내가 정해요.",
+     q:"사람들 사이에서도 나만의 공간을 지키는 방법은?"},
+    {date:"8/5(화)",place:"→ 아르수아(Arzúa)",km:"14km",note:"짧지만 숙소 경쟁 치열",type:"prim",badge:"예약필수",
+     diff:"하",time:"3~4시간",depart:"07:00",
+     highlight:"아르수아 치즈(Queso de Arzúa) 마을 — 갈리시아 특산 부드러운 흰 치즈",
+     food:"아르수아 치즈 + 꿀 — 이 조합이 진리예요",
+     stay:"아르수아 사설 알베르게 예약 필수! 짧은 구간이라 일찍 도착해도 만실 가능",
+     mindful:"짧은 날, 도착 후의 여유를 자신에게 선물하세요.",
+     q:"나는 스스로에게 어떤 선물을 해본 적 있나요?"},
+    {date:"8/6(수)",place:"→ 오 페드로우소",km:"19km",note:"산티아고 전날, 극혼잡",type:"prim",badge:"예약필수",
+     diff:"하",time:"4~5시간",depart:"06:30",
+     highlight:"산티아고 전날 밤 — 다른 순례자들과 내일의 도착을 이야기하는 밤",
+     food:"순례자 메뉴로 든든히 — 내일을 위한 에너지 충전",
+     stay:"오 페드로우소 사설 알베르게 예약 필수! 산티아고 전날이라 가장 경쟁 치열",
+     mindful:"내일이면 도착이에요. 오늘 밤 이 설렘을 충분히 느껴봐요.",
+     q:"완주 직전 이 순간, 내 마음에 무슨 감정이 있나요?"},
+    {date:"8/7(목)",place:"🎉 산티아고 데 콤포스텔라!",km:"20km",note:"완주! 오브라도이로 광장 도착",type:"finish",badge:"완주!",
+     diff:"하",time:"4~5시간",depart:"06:00",
+     highlight:"오브라도이로 광장 도착, 대성당 포데로, 12시 순례자 미사. 눈물이 나도 괜찮아요",
+     food:"갈리시아 전통 코스 요리 — 완주 기념 특별 저녁 식사",
+     stay:"산티아고 호텔 또는 사설 알베르게 최소 2박 예약 (콤포스텔라 수령 등)",
+     mindful:"다 왔어요. 당신은 해냈어요. 이 순간을 충분히 느껴봐요.",
+     q:"이 길이 내게 가르쳐준 것은 무엇인가요?"},
+    {date:"8/8(금)",place:"산티아고 여유 & 포르투 이동",km:"—",note:"콤포스텔라 수령 → 포르투 이동",type:"finish",badge:null,
+     diff:"—",time:"—",depart:"—",
+     highlight:"순례자 사무소에서 콤포스텔라 수령, 대성당 재방문. 포르투 버스/기차 이동 (약 3~4시간)",
+     food:"산티아고 시장 투어 — 갈리시아 특산품 기념품 쇼핑",
+     stay:"포르투 호텔 예약 필수 (8/8~8/15, 7박)",
+     mindful:"끝이 또 다른 시작이에요. 포르투에서의 7일도 선물이에요.",
+     q:"이 여행이 끝나고 일상으로 돌아갈 때, 무엇을 가져가고 싶나요?"},
+  ]}
+];
+
+function colorOf(type) {
+  const m = {norte:"#3B8BD4","norte-key":"#D85A30",prim:"#1D9E75","prim-key":"#BA7517",finish:"#7F77DD",start:"#888780","start-prim":"#1D9E75",transition:"#D4537E"};
+  return m[type]||"#888780";
+}
+function badgeClass(b) {
+  if (!b) return "";
+  if (b==="예약필수") return "badge b-warn";
+  if (b==="완주!") return "badge b-success";
+  if (b==="고도주의") return "badge b-pink";
+  return "badge b-info";
+}
+
+let openKey = null;
+function toggle(key) {
+  const panel = document.getElementById("p"+key);
+  const chev = document.getElementById("c"+key);
+  const row = document.getElementById("r"+key);
+  if (openKey !== null && openKey !== key) {
+    document.getElementById("p"+openKey).classList.remove("open");
+    document.getElementById("c"+openKey).classList.remove("open");
+    document.getElementById("r"+openKey).classList.remove("active");
+  }
+  const isOpen = panel.classList.contains("open");
+  panel.classList.toggle("open", !isOpen);
+  chev.classList.toggle("open", !isOpen);
+  row.classList.toggle("active", !isOpen);
+  openKey = isOpen ? null : key;
+  if (!isOpen) {
+    setTimeout(() => row.scrollIntoView({behavior:"smooth", block:"nearest"}), 50);
+  }
+}
+
+const container = document.getElementById("timeline");
+let idx = 0;
+
+DAYS.forEach(phase => {
+  const ph = document.createElement("div");
+  ph.className = "phase-header";
+  ph.innerHTML = `<div class="phase-line"></div><span class="phase-label" style="color:${phase.phaseColor}">${phase.phase}</span><div class="phase-line"></div>`;
+  container.appendChild(ph);
+
+  phase.days.forEach((d, i) => {
+    const key = idx++;
+    const color = colorOf(d.type);
+    const isBig = ["finish","start","start-prim"].includes(d.type);
+    const isFirst = i === 0;
+    const isLast = i === phase.days.length - 1;
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "day-wrapper";
+
+    const row = document.createElement("div");
+    row.className = "day-row";
+    row.id = "r"+key;
+    row.onclick = () => toggle(key);
+    row.innerHTML = `
+      <div class="date-col">${d.date}</div>
+      <div class="stem-col">
+        <div class="s-line" style="background:${isFirst?"transparent":color};opacity:0.28"></div>
+        <div class="s-dot${isBig?" big":""}" style="background:${color}"></div>
+        <div class="s-line" style="background:${isLast?"transparent":color};opacity:0.28"></div>
+      </div>
+      <div class="content-col">
+        <div class="place-row">
+          <span class="place-name">${d.place}</span>
+          ${d.km!=="—"?`<span class="place-km">${d.km}</span>`:""}
+          ${d.badge?`<span class="${badgeClass(d.badge)}">${d.badge}</span>`:""}
+        </div>
+        <div class="place-note">${d.note}</div>
+      </div>
+      <div class="chevron" id="c${key}">▾</div>
+    `;
+
+    const panel = document.createElement("div");
+    panel.className = "detail-panel";
+    panel.id = "p"+key;
+    panel.innerHTML = `
+      <div class="detail-inner">
+        <div class="d-grid">
+          <div class="d-stat"><div class="d-stat-v">${d.diff}</div><div class="d-stat-l">난이도</div></div>
+          <div class="d-stat"><div class="d-stat-v">${d.time}</div><div class="d-stat-l">소요 시간</div></div>
+          <div class="d-stat"><div class="d-stat-v">${d.depart}</div><div class="d-stat-l">출발 권장</div></div>
+        </div>
+        <div class="d-section">
+          <div class="d-label">오늘의 하이라이트</div>
+          <div class="d-text">${d.highlight}</div>
+        </div>
+        <div class="d-section">
+          <div class="d-label">미식 추천</div>
+          <div class="d-text">${d.food}</div>
+        </div>
+        <div class="d-section">
+          <div class="d-label">숙소 메모</div>
+          <div class="d-text">${d.stay}</div>
+        </div>
+        <div class="d-section">
+          <div class="d-label">오늘의 마음 챙김</div>
+          <div class="d-mindful">"${d.mindful}"<div class="d-question">Q. ${d.q}</div></div>
+        </div>
+      </div>
+    `;
+
+    wrapper.appendChild(row);
+    wrapper.appendChild(panel);
+    container.appendChild(wrapper);
+  });
+});
+
+const legend = document.createElement("div");
+legend.className = "legend";
+legend.innerHTML = `
+  <div class="leg-item"><div class="leg-dot" style="background:#3B8BD4"></div>Norte 구간</div>
+  <div class="leg-item"><div class="leg-dot" style="background:#1D9E75"></div>Primitivo 구간</div>
+  <div class="leg-item"><div class="leg-dot" style="background:#D85A30"></div>핵심 거점</div>
+  <div class="leg-item"><div class="leg-dot" style="background:#BA7517"></div>주의 구간</div>
+  <div class="leg-item"><div class="leg-dot" style="background:#7F77DD"></div>완주!</div>
+`;
+container.appendChild(legend);
+
+const footer = document.createElement("div");
+footer.className = "footer";
+footer.innerHTML = `Buen Camino 🐚 · 빌바오 출발 7/9 → 산티아고 도착 8/8 · Norte + Primitivo`;
+container.appendChild(footer);
+</script>
+</body>
+</html>
